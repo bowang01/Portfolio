@@ -148,6 +148,8 @@ h3 { font-size: 1.25rem; font-weight: 600; }
     color: transparent;
 }
 .lede { font-size: 1.125rem; color: var(--muted); max-width: 640px; margin: 0; }
+/* keep line breaks typed into the headline and the bio */
+.hero h1, .hero .lede { white-space: pre-line; }
 
 .section { padding-bottom: 96px; }
 .section-head {
