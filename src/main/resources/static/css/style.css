@@ -151,6 +151,9 @@ h3 { font-size: 1.25rem; font-weight: 600; }
 /* keep line breaks typed into the headline and the bio */
 .hero h1, .hero .lede { white-space: pre-line; }
 
+.privacy-policy { max-width: 640px; }
+.privacy-policy a { color: var(--indigo-deep); text-decoration: underline; }
+
 .section { padding-bottom: 96px; }
 .section-head {
     display: flex;

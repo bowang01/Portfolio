@@ -22,6 +22,11 @@ public class HomeController {
         return "index";
     }
 
+    @GetMapping("/privacy")
+    public String privacy() {
+        return "privacy";
+    }
+
     @GetMapping("/projects/{id}")
     public String detail(@PathVariable Long id, Model model) {
         model.addAttribute("project", projectService.get(id));
