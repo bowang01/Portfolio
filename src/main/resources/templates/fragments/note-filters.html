@@ -1,0 +1,9 @@
+<nav class="filter-pills" aria-label="Note categories" th:fragment="filters(basePath)">
+    <a class="pill" th:classappend="${selectedCategory.isEmpty()} ? 'is-active'"
+       th:attr="aria-current=${selectedCategory.isEmpty()} ? 'true' : null"
+       th:href="@{${basePath}}">All categories</a>
+    <a class="pill" th:each="category : ${categories}"
+       th:classappend="${category.equalsIgnoreCase(selectedCategory)} ? 'is-active'"
+       th:attr="aria-current=${category.equalsIgnoreCase(selectedCategory)} ? 'true' : null"
+       th:href="@{${basePath}(category=${category})}" th:text="${category}">Backend</a>
+</nav>

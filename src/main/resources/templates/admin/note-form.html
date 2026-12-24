@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main class="admin notes-page note-compose-page">
+    <a class="back-link" th:href="@{/admin/notes}">Back to my notes</a>
+    <h1 th:text="${pageTitle}">New note</h1>
+
+    <form class="form stack" data-note-form th:object="${form}" method="post" enctype="multipart/form-data"
+          th:action="${noteId == null} ? @{/admin/notes} : @{/admin/notes/{id}(id=${noteId})}">
+        <div class="flash error" role="alert" th:if="${#fields.hasErrors('*')}">
+            <p th:each="error : ${#fields.errors('*')}" th:text="${error}">Error</p>
+        </div>
+
+        <div class="note-fields">
+            <label>Title
+                <input th:field="*{title}" maxlength="160" required>
+            </label>
+            <label>Category
+                <input th:field="*{category}" maxlength="60" list="note-categories" required
+                       placeholder="e.g. Backend">
+            </label>
+            <datalist id="note-categories">
+                <option th:each="category : ${categories}" th:value="${category}"></option>
+            </datalist>
+            <div>
+                <label>Visibility
+                    <select th:field="*{publicNote}" aria-describedby="note-visibility-help">
+                        <option value="false">Private</option>
+                        <option value="true">Public</option>
+                    </select>
+                </label>
+                <small id="note-visibility-help" class="muted">Public notes appear on the Notes page.</small>
+            </div>
+        </div>
+
+        <div class="note-editor">
+            <label id="note-body-label" for="note-body">Content</label>
+            <textarea id="note-body" name="bodyHtml" rows="12" required th:text="*{bodyHtml}"></textarea>
+            <div data-note-toolbar class="note-toolbar" role="group" aria-label="Text formatting" hidden>
+                <button type="button" data-command="formatBlock" data-value="p">Paragraph</button>
+                <button type="button" data-command="formatBlock" data-value="h2">Heading</button>
+                <button type="button" data-command="bold"><strong>Bold</strong></button>
+                <button type="button" data-command="italic"><em>Italic</em></button>
+                <button type="button" data-command="insertUnorderedList">Bullets</button>
+                <button type="button" data-command="insertOrderedList">Numbered list</button>
+                <button type="button" data-command="formatBlock" data-value="blockquote">Quote</button>
+                <button type="button" data-command="formatBlock" data-value="pre">Code block</button>
+                <button type="button" data-command="createLink">Link</button>
+                <button type="button" data-note-image-button>Upload images</button>
+            </div>
+            <input type="file" data-note-image-picker accept="image/png,image/jpeg,image/gif,image/webp" multiple hidden>
+            <div data-note-editor class="note-content note-editable" contenteditable="true"
+                 role="textbox" aria-multiline="true" aria-labelledby="note-body-label"
+                 aria-describedby="note-image-status" hidden></div>
+            <small id="note-image-status" class="muted note-image-status" role="status" hidden></small>
+        </div>
+
+        <div class="actions">
+            <button class="btn" type="submit">Save note</button>
+            <a class="btn btn-ghost" th:href="@{/admin/notes}">Cancel</a>
+        </div>
+    </form>
+</main>
+
+<script th:src="@{/js/note-editor.js}" defer></script>
+</body>
+</html>

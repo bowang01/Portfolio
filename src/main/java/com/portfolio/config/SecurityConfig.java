@@ -20,6 +20,8 @@ public class SecurityConfig {
                                 "/",
                                 "/privacy",
                                 "/projects/**",
+                                "/notes",
+                                "/notes/**",
                                 "/css/**",
                                 "/js/**",
                                 "/images/**",

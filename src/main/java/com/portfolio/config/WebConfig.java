@@ -30,7 +30,7 @@ public class WebConfig implements WebMvcConfigurer {
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(visitorInterceptor)
-                .addPathPatterns("/", "/projects/**")
+                .addPathPatterns("/", "/projects/**", "/notes", "/notes/**")
                 .excludePathPatterns(
                         "/admin/**",
                         "/css/**",

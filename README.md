@@ -11,6 +11,7 @@ Content is stored in MySQL. Uploaded images are saved on disk (or a Docker volum
 - Home page project cards with a single cover image
 - Project detail pages with gallery, description, live/code links, and demo test data
 - Admin console for projects, site settings, and password change
+- Technical notes with rich-text editing, custom categories, and per-note visibility
 - One cover image plus up to 20 detail images per project
 - Session-based visitor count, visible only after admin login
 - First admin account is created from `ADMIN_USERNAME` / `ADMIN_PASSWORD` when the database is empty
@@ -64,6 +65,10 @@ mvn spring-boot:run
 
 5. Open [http://localhost:8081](http://localhost:8081). Admin login is [http://localhost:8081/admin/login](http://localhost:8081/admin/login). The first account is `admin` / `admin123` unless you set `ADMIN_USERNAME` and `ADMIN_PASSWORD`. After that, change the password in the admin console. Environment variables no longer overwrite an existing account.
 
+After signing in, open **My notes** to write a note, enter or reuse a category, and set its visibility. Notes are private by default. Visitors can browse public notes by category from **Notes** on the home page.
+
+Paste images into the note editor or select **Upload images**. The editor accepts PNG, JPEG, GIF, and WebP up to 2 MB each and 6 MB per note. Images are saved with the note and follow its visibility.
+
 To run the full stack in Docker, create a `.env` file (do not commit it) and start both services:
 
 ```bash
@@ -88,6 +93,7 @@ There is no automated test suite in this repository. After startup, check these 
 - Upload a cover and several detail images, save once, then confirm the home page still shows only the cover
 - Refresh should not increase Visitors. Sign in, then check `Visitors` in the footer
 - Log out and confirm Visitors is hidden
+- Create a private note in `/admin/notes` and confirm its public URL returns 404. Publish it, open it from a category on `/notes` while signed out, then make it private and check the URL again
 
 ## Deployment
 
