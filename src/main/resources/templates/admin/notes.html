@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My notes')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main class="admin notes-page">
+    <div class="section-head">
+        <h1>My notes</h1>
+        <div class="actions">
+            <a class="btn" th:href="@{/admin/notes/new}">New note</a>
+            <a class="btn btn-ghost" th:href="@{/notes}">Public notes</a>
+        </div>
+    </div>
+
+    <p class="flash" role="status" th:if="${message}" th:text="${message}">Saved</p>
+    <nav th:if="${!categories.isEmpty()}"
+         th:insert="~{fragments/note-filters :: filters('/admin/notes')}" th:remove="tag"></nav>
+
+    <div class="note-list" th:if="${!notes.isEmpty()}">
+        <article class="note-card" th:each="note : ${notes}">
+            <p class="eyebrow">
+                <span th:text="${note.category}">Backend</span>
+                <span aria-hidden="true"> · </span>
+                <span th:text="${note.publicNote} ? 'Public' : 'Private'">Private</span>
+            </p>
+            <h2 th:text="${note.title}">Note title</h2>
+            <div class="row-actions">
+                <a th:if="${note.publicNote}" th:href="@{/notes/{id}(id=${note.id})}">View public note</a>
+                <a th:href="@{/admin/notes/{id}/edit(id=${note.id})}">Edit</a>
+                <form th:action="@{/admin/notes/{id}/delete(id=${note.id})}" method="post"
+                      onsubmit="return confirm('Delete this note?');">
+                    <button class="link-btn danger" type="submit">Delete</button>
+                </form>
+            </div>
+        </article>
+    </div>
+    <p class="empty" th:if="${notes.isEmpty()}"
+       th:text="${selectedCategory.isEmpty()} ? 'No notes yet.' : 'No notes in this category.'"></p>
+</main>
+</body>
+</html>

@@ -1,5 +1,5 @@
 -- Demo data for local development.
--- Safe to re-run: it first removes the demo projects (by title) and demo interview questions it created before.
+-- Safe to re-run: it first removes the demo projects (by title) it created before.
 -- Usage (Docker Compose MySQL):
 --   docker exec -i portfolio-mysql-1 mysql -uportfolio -pportfolio --default-character-set=utf8mb4 portfolio < sql/seed-demo.sql
 
@@ -14,7 +14,6 @@ DELETE FROM project_endpoints WHERE project_id IN (SELECT id FROM demo_ids);
 DELETE FROM project_images    WHERE project_id IN (SELECT id FROM demo_ids);
 DELETE FROM projects          WHERE id IN (SELECT id FROM demo_ids);
 DROP TEMPORARY TABLE demo_ids;
-DELETE FROM interview_questions WHERE question LIKE '[Demo] %';
 
 -- ---------- 1. CloudShop ----------
 INSERT INTO projects (title, summary, description, cover_image, tags, live_url, github_url, test_notes, sort_order, created_at, updated_at)
@@ -122,28 +121,3 @@ VALUES ('WeatherNow',
         'https://weather.example.com', 'https://github.com/example/weathernow',
         NULL,
         6, NOW(6), NOW(6));
-
--- ---------- interview questions ----------
-INSERT INTO interview_questions (question, category, answer, created_at, updated_at) VALUES
-  ('[Demo] What is the difference between HashMap and ConcurrentHashMap?', 'TECHNICAL',
-   'HashMap is not thread-safe. ConcurrentHashMap (Java 8+) uses CAS plus synchronized on the first node of a bucket, so different buckets can be written in parallel. It also does not allow null keys or values.', NOW(6), NOW(6)),
-  ('[Demo] Explain the Spring bean lifecycle.', 'TECHNICAL',
-   'Instantiate → populate properties → Aware callbacks → BeanPostProcessor before-init → @PostConstruct / afterPropertiesSet / init-method → BeanPostProcessor after-init (proxies are created here) → in use → @PreDestroy / destroy.', NOW(6), NOW(6)),
-  ('[Demo] What are the MySQL transaction isolation levels?', 'TECHNICAL',
-   'READ UNCOMMITTED, READ COMMITTED, REPEATABLE READ (InnoDB default) and SERIALIZABLE. InnoDB uses MVCC plus next-key locks to avoid most phantom reads under REPEATABLE READ.', NOW(6), NOW(6)),
-  ('[Demo] Why can a MySQL index stop being used?', 'TECHNICAL',
-   'Functions or implicit type conversion on the column, a leading wildcard in LIKE, OR with a non-indexed column, not following the leftmost-prefix rule of a composite index, or the optimizer deciding a full scan is cheaper.', NOW(6), NOW(6)),
-  ('[Demo] How does Redis persist data?', 'TECHNICAL',
-   'RDB snapshots (fork + copy-on-write) and AOF append-only logs with fsync policies. Since Redis 4 a hybrid mode writes an RDB preamble into the AOF for faster restarts.', NOW(6), NOW(6)),
-  ('[Demo] What is the difference between processes and threads?', 'TECHNICAL',
-   'A process has its own address space; threads in the same process share memory and resources. Thread switches are cheaper, but shared memory needs synchronization.', NOW(6), NOW(6)),
-  ('[Demo] How would you design a URL shortener?', 'TECHNICAL',
-   NULL, NOW(6), NOW(6)),
-  ('[Demo] Tell me about yourself.', 'BEHAVIORAL',
-   'Two-minute version: current role and stack, one project I am proud of with a measurable result, and why this position is the next step.', NOW(6), NOW(6)),
-  ('[Demo] Describe a time you disagreed with a teammate.', 'BEHAVIORAL',
-   'Use STAR: the situation, the technical disagreement, how I gathered data and proposed a small experiment, and the result we agreed on.', NOW(6), NOW(6)),
-  ('[Demo] What is your biggest weakness?', 'BEHAVIORAL',
-   'Pick a real but fixable one, show what I am doing about it and the progress so far.', NOW(6), NOW(6)),
-  ('[Demo] Why do you want to join our company?', 'BEHAVIORAL',
-   NULL, NOW(6), NOW(6));

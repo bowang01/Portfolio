@@ -76,13 +76,16 @@ CREATE TABLE IF NOT EXISTS visit_stats (
   PRIMARY KEY (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS interview_questions (
+CREATE TABLE IF NOT EXISTS notes (
   id BIGINT NOT NULL AUTO_INCREMENT,
-  question TEXT NOT NULL,
-  category VARCHAR(32) NOT NULL,
-  answer TEXT DEFAULT NULL,
-  created_at DATETIME(6) DEFAULT NULL,
-  updated_at DATETIME(6) DEFAULT NULL,
+  owner_id BIGINT NOT NULL,
+  title VARCHAR(160) NOT NULL,
+  category VARCHAR(60) NOT NULL,
+  body_html MEDIUMTEXT NOT NULL,
+  is_public BOOLEAN NOT NULL DEFAULT FALSE,
+  updated_at DATETIME(6) NOT NULL,
   PRIMARY KEY (id),
-  KEY idx_interview_questions_category (category)
+  KEY idx_notes_public_updated (is_public, updated_at, id),
+  KEY idx_notes_owner_updated (owner_id, updated_at, id),
+  CONSTRAINT fk_notes_owner FOREIGN KEY (owner_id) REFERENCES admin_users (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

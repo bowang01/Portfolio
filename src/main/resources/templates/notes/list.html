@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Notes')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main class="notes-page">
+    <div class="section-head">
+        <div>
+            <h1>Notes</h1>
+            <p class="muted">Technical lessons and references from my projects.</p>
+        </div>
+        <a class="btn btn-ghost" th:if="${loggedIn}" th:href="@{/admin/notes}">My notes</a>
+    </div>
+
+    <nav th:if="${!categories.isEmpty()}"
+         th:insert="~{fragments/note-filters :: filters('/notes')}" th:remove="tag"></nav>
+
+    <div class="note-list" th:if="${!notes.isEmpty()}">
+        <article class="note-card" th:each="note : ${notes}">
+            <p class="eyebrow" th:text="${note.category}">Backend</p>
+            <h2><a th:href="@{/notes/{id}(id=${note.id})}" th:text="${note.title}">Note title</a></h2>
+        </article>
+    </div>
+    <p class="empty" th:if="${notes.isEmpty()}"
+       th:text="${selectedCategory.isEmpty()} ? 'No public notes yet.' : 'No public notes in this category.'"></p>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

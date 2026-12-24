@@ -108,7 +108,8 @@ code {
     background-clip: text;
     color: transparent;
 }
-.nav { display: flex; gap: 4px; color: var(--muted); font-weight: 500; font-size: 0.95rem; }
+.nav { display: flex; flex: 1; gap: 4px; color: var(--muted); font-weight: 500; font-size: 0.95rem; }
+.nav-home { margin-left: auto; }
 .nav a {
     padding: 8px 16px;
     border-radius: var(--radius);
@@ -610,14 +611,27 @@ textarea { resize: vertical; }
 
 .muted { color: var(--muted); }
 
-/* ---------- interviews ---------- */
-.interview-toolbar {
-    display: grid;
-    gap: 16px;
-    margin-bottom: 32px;
+/* ---------- notes ---------- */
+.notes-page {
+    max-width: 880px;
+    padding: 48px 0 80px;
 }
-.filter-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.note-compose-page {
+    width: min(1440px, calc(100% - 48px));
+    max-width: none;
+    padding-top: 28px;
+}
+.note-fields {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 16px;
+}
+.notes-page.admin .section-head { padding-top: 0; }
+.notes-page .section-head p { margin: 12px 0 0; }
+.filter-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
 .pill {
+    display: inline-block;
     border-radius: var(--radius-pill);
     padding: 8px 16px;
     font-size: 0.875rem;
@@ -633,37 +647,72 @@ textarea { resize: vertical; }
     color: #fff;
     box-shadow: var(--shadow-btn);
 }
-.interview-search input { margin-top: 8px; background: var(--surface); box-shadow: var(--shadow-soft); }
-.interview-search input:focus { box-shadow: var(--ring), 0 10px 26px rgba(99, 102, 241, 0.14); }
-.interview-list { display: grid; gap: 24px; }
-.interview-card {
+.note-list { display: grid; gap: 16px; }
+.note-card {
     background: var(--surface);
     border-radius: var(--radius-lg);
-    padding: 28px 32px;
+    padding: clamp(20px, 4vw, 36px);
     box-shadow: var(--shadow-card);
-    transition: transform 0.5s var(--ease), box-shadow 0.5s var(--ease);
+    overflow-wrap: anywhere;
 }
-.interview-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-card-hover); }
-.interview-card h2 { font-size: 1.15rem; margin: 12px 0 16px; }
-.interview-card-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-}
-.interview-card details {
+.note-card .eyebrow { margin-bottom: 12px; }
+.note-card h2 { font-size: 1.35rem; margin: 0; }
+.note-card h2 a:hover { color: var(--indigo-deep); }
+.note-card .row-actions { margin-top: 12px; }
+.note-detail h1 { margin: 20px 0 28px; font-size: clamp(2rem, 5vw, 3rem); }
+.note-content { overflow-wrap: anywhere; }
+.note-content > :first-child { margin-top: 0; }
+.note-content > :last-child { margin-bottom: 0; }
+.note-content a { color: var(--indigo-deep); text-decoration: underline; }
+.note-content img { display: inline-block; max-width: 100%; height: auto; vertical-align: middle; border-radius: 8px; }
+.note-content h2, .note-content h3 { margin-top: 1.4em; }
+.note-content pre {
     background: var(--surface-soft);
-    border-radius: var(--radius);
-    padding: 14px 20px;
-    transition: background 0.3s var(--ease);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 16px;
+    overflow-x: auto;
 }
-.interview-card details[open] { background: var(--indigo-08); }
-.interview-card summary {
+.note-content blockquote {
+    margin-inline: 0;
+    border-left: 3px solid var(--indigo);
+    padding-left: 16px;
+    color: var(--muted);
+}
+.note-toolbar:not([hidden]) {
+    position: sticky;
+    top: 88px;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 10px;
+    margin-top: 8px;
+    background: var(--surface-soft);
+    border: 1px solid var(--line);
+    border-radius: 12px 12px 0 0;
+}
+.note-toolbar button {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 6px 10px;
+    color: var(--text);
+    font: inherit;
+    font-size: 0.875rem;
     cursor: pointer;
-    font-weight: 500;
-    color: var(--indigo-deep);
 }
-.interview-card details[open] summary { margin-bottom: 12px; }
+.note-toolbar button:hover { background: var(--indigo-10); }
+.note-editable {
+    background: var(--surface);
+    padding: clamp(16px, 3vw, 36px);
+    border: 1px solid var(--line);
+    border-top: 0;
+    border-radius: 0 0 12px 12px;
+}
+.note-editable, .note-editor textarea { min-height: max(28rem, 65dvh); }
+.note-editable:focus { outline: none; box-shadow: var(--ring); }
+.note-image-status { display: block; margin-top: 8px; }
 
 /* ---------- motion ---------- */
 @keyframes soft-fade-in {
@@ -689,6 +738,9 @@ textarea { resize: vertical; }
     .detail-hero, .grid-2, .repeat-row, #endpoints .repeat-row {
         grid-template-columns: 1fr;
     }
+    .note-fields { grid-template-columns: 1fr 1fr; }
+    .note-fields > label:first-child { grid-column: 1 / -1; }
+    .note-editable, .note-editor textarea { min-height: max(22rem, 60dvh); }
     .detail-hero { gap: 28px; }
     .hero { padding: 56px 0 40px; }
     .section-head, .admin .section-head {
@@ -698,8 +750,6 @@ textarea { resize: vertical; }
     .nav { font-size: 0.9rem; }
     .nav a { padding: 8px 10px; }
     .panel { padding: 24px; }
-    .interview-card { padding: 22px; }
-    .interview-card h2 { font-size: 1.05rem; }
     .auth-card { padding: 36px 24px; }
     .actions { width: 100%; }
     .actions .btn { flex: 1 1 auto; }
