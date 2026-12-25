@@ -57,6 +57,15 @@
                 <button type="button" data-command="createLink" aria-pressed="false">Link</button>
                 <button type="button" data-note-image-button>Upload images</button>
                 <button type="button" data-note-flowchart-button>Flowchart</button>
+                <div class="note-image-tools" data-note-image-tools role="group" aria-label="Selected image" hidden>
+                    <label for="note-image-width">Width
+                        <input id="note-image-width" type="range" min="1" max="1600" value="320">
+                        <output data-note-image-width-value for="note-image-width">320 px</output>
+                    </label>
+                    <button type="button" data-image-align="left" aria-label="Align image left" aria-pressed="false">Left</button>
+                    <button type="button" data-image-align="center" aria-label="Center image" aria-pressed="false">Center</button>
+                    <button type="button" data-image-align="right" aria-label="Align image right" aria-pressed="false">Right</button>
+                </div>
             </div>
             <input type="file" data-note-image-picker accept="image/png,image/jpeg,image/gif,image/webp" multiple hidden>
             <div data-note-editor class="note-content note-editable" contenteditable="true"

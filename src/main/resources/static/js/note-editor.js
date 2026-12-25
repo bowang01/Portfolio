@@ -6,6 +6,10 @@ const formatButtons = toolbar.querySelectorAll('[data-command]');
 const imagePicker = noteForm.querySelector('[data-note-image-picker]');
 const imageButton = noteForm.querySelector('[data-note-image-button]');
 const imageStatus = noteForm.querySelector('#note-image-status');
+const imageTools = toolbar.querySelector('[data-note-image-tools]');
+const imageWidth = imageTools.querySelector('#note-image-width');
+const imageWidthValue = imageTools.querySelector('[data-note-image-width-value]');
+const imageAlignments = imageTools.querySelectorAll('[data-image-align]');
 const flowchartButton = noteForm.querySelector('[data-note-flowchart-button]');
 const flowchartDialog = document.querySelector('[data-note-flowchart-dialog]');
 const flowchartForm = flowchartDialog.querySelector('form');
@@ -17,13 +21,18 @@ const maxImageBytes = 2 * 1024 * 1024;
 const maxNoteImageBytes = 6 * 1024 * 1024;
 const imageType = /^image\/(png|jpeg|gif|webp)$/;
 const imageData = /^data:image\/(png|jpeg|gif|webp);base64,/;
+const imageAligned = new Set(['left', 'center', 'right']);
+const maxImageWidth = Number(imageWidth.max);
 let savedRange;
 let readingImages = false;
+let selectedImage;
+let draggedImage;
 let selectedFlowchart;
 let flowchartInsertionRange;
 
 editor.innerHTML = source.value;
 editor.querySelectorAll('figure.note-flowchart').forEach(makeFlowchartEditable);
+editor.querySelectorAll('img').forEach(image => { image.tabIndex = 0; });
 source.required = false;
 source.hidden = true;
 toolbar.hidden = false;
@@ -61,8 +70,32 @@ function openFlowchart(chart) {
     flowchartDialog.showModal();
 }
 
+function exitNumberedItem(item, selection) {
+    const list = item.parentElement;
+    const paragraph = document.createElement('p');
+    paragraph.append(document.createElement('br'));
+    list.after(paragraph);
+
+    if (item.nextElementSibling) {
+        const remainingItems = document.createElement('ol');
+        remainingItems.start = list.start + Array.from(list.children).indexOf(item);
+        while (item.nextElementSibling) {
+            remainingItems.append(item.nextElementSibling);
+        }
+        paragraph.after(remainingItems);
+    }
+
+    item.remove();
+    if (!list.children.length) {
+        list.remove();
+    }
+    selection.collapse(paragraph, 0);
+    updateFormatButtons();
+}
+
 flowchartButton.addEventListener('click', () => openFlowchart(null));
 editor.addEventListener('click', (event) => {
+    selectImage(event.target.closest('img'));
     const chart = event.target.closest('figure.note-flowchart');
     if (chart) {
         openFlowchart(chart);
@@ -72,6 +105,16 @@ editor.addEventListener('keydown', (event) => {
     if (event.target.matches('figure.note-flowchart') && (event.key === 'Enter' || event.key === ' ')) {
         event.preventDefault();
         openFlowchart(event.target);
+    } else if (event.key === 'Backspace' && !event.isComposing && !event.ctrlKey && !event.altKey && !event.metaKey) {
+        const selection = window.getSelection();
+        const anchor = selection.anchorNode;
+        const element = anchor instanceof Element ? anchor : anchor?.parentElement;
+        const item = element?.closest('li');
+        if (selection.isCollapsed && item?.parentElement.matches('ol')
+                && !item.textContent.replace(/\u200b/g, '').trim() && !item.querySelector('img, figure, ul, ol')) {
+            event.preventDefault();
+            exitNumberedItem(item, selection);
+        }
     }
 });
 flowchartDialog.querySelector('[data-flowchart-cancel]').addEventListener('click', () => flowchartDialog.close());
@@ -119,11 +162,94 @@ function imageSize(src) {
     return Math.floor((src.length - header[0].length) * 3 / 4) - padding;
 }
 
+function updateImageTools() {
+    const editorStyle = getComputedStyle(editor);
+    const availableWidth = editor.clientWidth - parseFloat(editorStyle.paddingLeft) - parseFloat(editorStyle.paddingRight);
+    const currentWidth = Number(selectedImage.getAttribute('width')) || selectedImage.width || 1;
+    imageWidth.max = Math.min(maxImageWidth, Math.max(currentWidth, Math.floor(availableWidth)));
+    imageWidth.value = currentWidth;
+    imageWidthValue.value = imageWidth.value + ' px';
+    for (const button of imageAlignments) {
+        button.setAttribute('aria-pressed', String(button.dataset.imageAlign === selectedImage.dataset.align));
+    }
+}
+
+function selectImage(image) {
+    selectedImage?.removeAttribute('data-selected-image');
+    selectedImage = image;
+    imageTools.hidden = !image;
+    if (image) {
+        image.setAttribute('data-selected-image', '');
+        updateImageTools();
+    }
+}
+
+editor.addEventListener('focusin', (event) => {
+    if (event.target.matches('img')) {
+        selectImage(event.target);
+    }
+});
+editor.addEventListener('input', () => {
+    if (selectedImage && !editor.contains(selectedImage)) {
+        selectImage(null);
+    }
+});
+imageWidth.addEventListener('input', () => {
+    selectedImage.width = Number(imageWidth.value);
+    imageWidthValue.value = imageWidth.value + ' px';
+});
+imageTools.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-image-align]');
+    if (button) {
+        const align = button.dataset.imageAlign;
+        if (selectedImage.dataset.align === align) {
+            delete selectedImage.dataset.align;
+        } else {
+            selectedImage.dataset.align = align;
+        }
+        updateImageTools();
+    }
+});
+
+editor.addEventListener('dragstart', (event) => {
+    draggedImage = event.target.closest('img');
+    if (draggedImage) {
+        event.dataTransfer.effectAllowed = 'move';
+        event.dataTransfer.setData('application/x-portfolio-note-image', 'move');
+    }
+});
+editor.addEventListener('dragover', (event) => {
+    event.preventDefault();
+    event.dataTransfer.dropEffect = draggedImage ? 'move' : 'none';
+});
+editor.addEventListener('dragend', () => { draggedImage = null; });
+editor.addEventListener('drop', (event) => {
+    event.preventDefault();
+    if (!draggedImage || event.target.closest('figure.note-flowchart')) {
+        return;
+    }
+    const {clientX, clientY} = event;
+    const position = document.caretPositionFromPoint?.(clientX, clientY);
+    const range = position ? document.createRange() : document.caretRangeFromPoint?.(clientX, clientY);
+    if (position) {
+        range.setStart(position.offsetNode, position.offset);
+    }
+    if (range && editor.contains(range.startContainer)) {
+        range.collapse(true);
+        range.insertNode(draggedImage);
+        range.setStartAfter(draggedImage);
+        range.collapse(true);
+        focusEditor(range);
+        selectImage(draggedImage);
+    }
+    draggedImage = null;
+});
+
 function insertImages(images, range) {
     let total = Array.from(editor.querySelectorAll('img'))
         .reduce((size, image) => size + imageSize(image.src), 0);
     const content = document.createElement('div');
-    for (const {src, alt} of images) {
+    for (const {src, alt, width, align} of images) {
         const size = imageSize(src);
         if (size <= 0 || size > maxImageBytes || total + size > maxNoteImageBytes) {
             imageStatus.textContent = imageLimitMessage;
@@ -132,6 +258,13 @@ function insertImages(images, range) {
         const image = document.createElement('img');
         image.src = src;
         image.alt = alt;
+        image.tabIndex = 0;
+        if (/^[1-9][0-9]{0,3}$/.test(width) && Number(width) <= maxImageWidth) {
+            image.width = Number(width);
+        }
+        if (imageAligned.has(align)) {
+            image.dataset.align = align;
+        }
         content.append(image, document.createElement('br'));
         total += size;
     }
@@ -278,7 +411,12 @@ editor.addEventListener('paste', (event) => {
     const fragment = document.createElement('template');
     fragment.innerHTML = clipboard.getData('text/html');
     const images = Array.from(fragment.content.querySelectorAll('img'))
-        .map(image => ({src: image.getAttribute('src') || '', alt: image.getAttribute('alt') || ''}))
+        .map(image => ({
+            src: image.getAttribute('src') || '',
+            alt: image.alt,
+            width: image.getAttribute('width'),
+            align: image.dataset.align
+        }))
         .filter(image => imageData.test(image.src));
     if (images.length) {
         insertImages(images, range);
@@ -286,8 +424,6 @@ editor.addEventListener('paste', (event) => {
     }
     document.execCommand('insertText', false, clipboard.getData('text/plain'));
 });
-
-editor.addEventListener('drop', (event) => event.preventDefault());
 
 noteForm.addEventListener('submit', (event) => {
     if (readingImages) {

@@ -69,6 +69,8 @@ After signing in, open **My notes** to write a note, enter or reuse a category, 
 
 Paste images into the note editor or select **Upload images**. The editor accepts PNG, JPEG, GIF, and WebP up to 2 MB each and 6 MB per note. Images are saved with the note and follow its visibility.
 
+Select an image to change its width or alignment. Drag it to move it within the note. In a numbered list, press Backspace on an empty item to continue in a regular paragraph.
+
 Select **Flowchart** to turn a list of steps into a simple diagram. Select a diagram in the editor to update its steps.
 
 To run the full stack in Docker, create a `.env` file (do not commit it) and start both services:
