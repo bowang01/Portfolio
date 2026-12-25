@@ -4,7 +4,7 @@
 <body>
 <header th:replace="~{fragments/layout :: header}"></header>
 
-<main class="notes-page">
+<main class="notes-page note-reader-page">
     <a class="back-link" th:if="${ownedView}" th:href="@{/admin/notes}">Back to my notes</a>
     <a class="back-link" th:unless="${ownedView}" th:href="@{/notes}">Back to notes</a>
     <article class="note-card note-detail">

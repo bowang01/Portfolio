@@ -616,6 +616,7 @@ textarea { resize: vertical; }
     max-width: 880px;
     padding: 48px 0 80px;
 }
+.note-reader-page { max-width: 1160px; }
 .note-compose-page {
     width: min(1440px, calc(100% - 48px));
     max-width: none;
@@ -660,6 +661,10 @@ textarea { resize: vertical; }
 .note-card h2 a:hover { color: var(--indigo-deep); }
 .note-card .row-actions { margin-top: 12px; }
 .note-detail h1 { margin: 20px 0 28px; font-size: clamp(2rem, 5vw, 3rem); }
+.note-detail .note-content {
+    font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+    line-height: 1.75;
+}
 .note-content { overflow-wrap: anywhere; }
 .note-content > :first-child { margin-top: 0; }
 .note-content > :last-child { margin-bottom: 0; }
