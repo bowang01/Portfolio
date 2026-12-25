@@ -40,16 +40,23 @@
             <label id="note-body-label" for="note-body">Content</label>
             <textarea id="note-body" name="bodyHtml" rows="12" required th:text="*{bodyHtml}"></textarea>
             <div data-note-toolbar class="note-toolbar" role="group" aria-label="Text formatting" hidden>
-                <button type="button" data-command="formatBlock" data-value="p">Paragraph</button>
-                <button type="button" data-command="formatBlock" data-value="h2">Heading</button>
-                <button type="button" data-command="bold"><strong>Bold</strong></button>
-                <button type="button" data-command="italic"><em>Italic</em></button>
-                <button type="button" data-command="insertUnorderedList">Bullets</button>
-                <button type="button" data-command="insertOrderedList">Numbered list</button>
-                <button type="button" data-command="formatBlock" data-value="blockquote">Quote</button>
-                <button type="button" data-command="formatBlock" data-value="pre">Code block</button>
-                <button type="button" data-command="createLink">Link</button>
+                <button type="button" data-command="formatBlock" data-value="p" aria-pressed="false">Paragraph</button>
+                <div class="note-heading-options" role="group" aria-label="Heading sizes">
+                    <button type="button" data-command="formatBlock" data-value="h2" aria-label="Heading 2" aria-pressed="false">H2</button>
+                    <button type="button" data-command="formatBlock" data-value="h3" aria-label="Heading 3" aria-pressed="false">H3</button>
+                    <button type="button" data-command="formatBlock" data-value="h4" aria-label="Heading 4" aria-pressed="false">H4</button>
+                    <button type="button" data-command="formatBlock" data-value="h5" aria-label="Heading 5" aria-pressed="false">H5</button>
+                    <button type="button" data-command="formatBlock" data-value="h6" aria-label="Heading 6" aria-pressed="false">H6</button>
+                </div>
+                <button type="button" data-command="bold" aria-pressed="false"><strong>Bold</strong></button>
+                <button type="button" data-command="italic" aria-pressed="false"><em>Italic</em></button>
+                <button type="button" data-command="insertUnorderedList" aria-pressed="false">Bullets</button>
+                <button type="button" data-command="insertOrderedList" aria-pressed="false">Numbered list</button>
+                <button type="button" data-command="formatBlock" data-value="blockquote" aria-pressed="false">Quote</button>
+                <button type="button" data-command="formatBlock" data-value="pre" aria-pressed="false">Code block</button>
+                <button type="button" data-command="createLink" aria-pressed="false">Link</button>
                 <button type="button" data-note-image-button>Upload images</button>
+                <button type="button" data-note-flowchart-button>Flowchart</button>
             </div>
             <input type="file" data-note-image-picker accept="image/png,image/jpeg,image/gif,image/webp" multiple hidden>
             <div data-note-editor class="note-content note-editable" contenteditable="true"
@@ -63,6 +70,22 @@
             <a class="btn btn-ghost" th:href="@{/admin/notes}">Cancel</a>
         </div>
     </form>
+
+    <dialog class="note-flowchart-dialog" data-note-flowchart-dialog aria-labelledby="flowchart-title">
+        <form class="form" method="dialog">
+            <h2 id="flowchart-title">Flowchart</h2>
+            <label>Steps
+                <textarea data-flowchart-steps rows="6" maxlength="1452" required autofocus
+                          aria-describedby="flowchart-help"></textarea>
+            </label>
+            <small id="flowchart-help" class="muted">Enter 2 to 12 steps, one per line.</small>
+            <div class="actions">
+                <button class="btn" type="submit">Apply flowchart</button>
+                <button class="btn btn-ghost" type="button" data-flowchart-cancel>Cancel</button>
+                <button class="link-btn danger" type="button" data-flowchart-remove hidden>Remove flowchart</button>
+            </div>
+        </form>
+    </dialog>
 </main>
 
 <script th:src="@{/js/note-editor.js}" defer></script>

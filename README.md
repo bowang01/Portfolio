@@ -65,9 +65,11 @@ mvn spring-boot:run
 
 5. Open [http://localhost:8081](http://localhost:8081). Admin login is [http://localhost:8081/admin/login](http://localhost:8081/admin/login). The first account is `admin` / `admin123` unless you set `ADMIN_USERNAME` and `ADMIN_PASSWORD`. After that, change the password in the admin console. Environment variables no longer overwrite an existing account.
 
-After signing in, open **My notes** to write a note, enter or reuse a category, and set its visibility. Notes are private by default. Visitors can browse public notes by category from **Notes** on the home page.
+After signing in, open **My notes** to write a note, enter or reuse a category, and set its visibility. Select a note's title in **My notes** to read it. Notes are private by default. Visitors can browse public notes by category from **Notes** on the home page.
 
 Paste images into the note editor or select **Upload images**. The editor accepts PNG, JPEG, GIF, and WebP up to 2 MB each and 6 MB per note. Images are saved with the note and follow its visibility.
+
+Select **Flowchart** to turn a list of steps into a simple diagram. Select a diagram in the editor to update its steps.
 
 To run the full stack in Docker, create a `.env` file (do not commit it) and start both services:
 

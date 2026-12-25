@@ -24,7 +24,7 @@
                 <span aria-hidden="true"> · </span>
                 <span th:text="${note.publicNote} ? 'Public' : 'Private'">Private</span>
             </p>
-            <h2 th:text="${note.title}">Note title</h2>
+            <h2><a th:href="@{/admin/notes/{id}(id=${note.id})}" th:text="${note.title}">Note title</a></h2>
             <div class="row-actions">
                 <a th:if="${note.publicNote}" th:href="@{/notes/{id}(id=${note.id})}">View public note</a>
                 <a th:href="@{/admin/notes/{id}/edit(id=${note.id})}">Edit</a>

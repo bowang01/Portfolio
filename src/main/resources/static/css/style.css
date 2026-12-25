@@ -665,7 +665,13 @@ textarea { resize: vertical; }
 .note-content > :last-child { margin-bottom: 0; }
 .note-content a { color: var(--indigo-deep); text-decoration: underline; }
 .note-content img { display: inline-block; max-width: 100%; height: auto; vertical-align: middle; border-radius: 8px; }
-.note-content h2, .note-content h3 { margin-top: 1.4em; }
+.note-content :is(h2, h3, h4, h5, h6) { margin: 1.4em 0 0.6em; line-height: 1.25; font-weight: 650; }
+.note-content > :is(h2, h3, h4, h5, h6):first-child { margin-top: 0; }
+.note-content h2 { font-size: 1.8rem; }
+.note-content h3 { font-size: 1.5rem; }
+.note-content h4 { font-size: 1.25rem; }
+.note-content h5 { font-size: 1.1rem; }
+.note-content h6 { font-size: 1rem; color: var(--muted); }
 .note-content pre {
     background: var(--surface-soft);
     border: 1px solid var(--line);
@@ -679,6 +685,46 @@ textarea { resize: vertical; }
     padding-left: 16px;
     color: var(--muted);
 }
+.note-flowchart {
+    margin: 24px auto;
+    max-width: 460px;
+}
+.note-flowchart > ol {
+    list-style: none;
+    display: grid;
+    gap: 26px;
+    margin: 0;
+    padding: 0;
+}
+.note-flowchart > ol > li {
+    position: relative;
+    padding: 12px 16px;
+    border: 1px solid var(--indigo-16);
+    border-radius: 12px;
+    background: var(--indigo-08);
+    text-align: center;
+    font-weight: 600;
+}
+.note-flowchart > ol > li:not(:last-child)::after {
+    content: "↓";
+    position: absolute;
+    inset: 100% 0 auto;
+    line-height: 26px;
+    color: var(--indigo-deep);
+}
+.note-editable .note-flowchart { cursor: pointer; }
+.note-editable .note-flowchart:hover > ol > li { background: var(--indigo-16); }
+.note-flowchart-dialog {
+    width: min(520px, calc(100% - 32px));
+    padding: 24px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    color: var(--text);
+    background: var(--surface);
+    box-shadow: var(--shadow-card);
+}
+.note-flowchart-dialog::backdrop { background: rgba(31, 41, 55, 0.45); }
+.note-flowchart-dialog h2 { margin: 0; }
 .note-toolbar:not([hidden]) {
     position: sticky;
     top: 88px;
@@ -703,6 +749,12 @@ textarea { resize: vertical; }
     cursor: pointer;
 }
 .note-toolbar button:hover { background: var(--indigo-10); }
+.note-toolbar button[aria-pressed="true"] {
+    background: var(--indigo-16);
+    border-color: var(--indigo);
+    color: var(--indigo-deep);
+}
+.note-heading-options { display: flex; flex-wrap: wrap; gap: 4px; }
 .note-editable {
     background: var(--surface);
     padding: clamp(16px, 3vw, 36px);
