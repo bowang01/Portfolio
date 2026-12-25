@@ -2,9 +2,15 @@ const noteForm = document.querySelector('[data-note-form]');
 const source = noteForm.querySelector('#note-body');
 const editor = noteForm.querySelector('[data-note-editor]');
 const toolbar = noteForm.querySelector('[data-note-toolbar]');
+const formatButtons = toolbar.querySelectorAll('[data-command]');
 const imagePicker = noteForm.querySelector('[data-note-image-picker]');
 const imageButton = noteForm.querySelector('[data-note-image-button]');
 const imageStatus = noteForm.querySelector('#note-image-status');
+const flowchartButton = noteForm.querySelector('[data-note-flowchart-button]');
+const flowchartDialog = document.querySelector('[data-note-flowchart-dialog]');
+const flowchartForm = flowchartDialog.querySelector('form');
+const flowchartSteps = flowchartDialog.querySelector('[data-flowchart-steps]');
+const flowchartRemove = flowchartDialog.querySelector('[data-flowchart-remove]');
 const imageHelp = 'Paste an image or use Upload images. PNG, JPEG, GIF or WebP, up to 2 MB each and 6 MB per note.';
 const imageLimitMessage = 'Images could not be added. Use PNG, JPEG, GIF or WebP up to 2 MB each and 6 MB per note.';
 const maxImageBytes = 2 * 1024 * 1024;
@@ -13,8 +19,11 @@ const imageType = /^image\/(png|jpeg|gif|webp)$/;
 const imageData = /^data:image\/(png|jpeg|gif|webp);base64,/;
 let savedRange;
 let readingImages = false;
+let selectedFlowchart;
+let flowchartInsertionRange;
 
 editor.innerHTML = source.value;
+editor.querySelectorAll('figure.note-flowchart').forEach(makeFlowchartEditable);
 source.required = false;
 source.hidden = true;
 toolbar.hidden = false;
@@ -33,6 +42,73 @@ function focusEditor(range) {
     selection.removeAllRanges();
     selection.addRange(range);
 }
+
+function makeFlowchartEditable(chart) {
+    chart.contentEditable = 'false';
+    chart.tabIndex = 0;
+    chart.title = 'Edit flowchart';
+}
+
+function openFlowchart(chart) {
+    selectedFlowchart = chart;
+    flowchartInsertionRange = savedRange?.cloneRange();
+    flowchartInsertionRange?.collapse(false);
+    flowchartSteps.value = chart
+        ? Array.from(chart.querySelectorAll(':scope > ol > li'), step => step.textContent).join('\n')
+        : '';
+    flowchartSteps.setCustomValidity('');
+    flowchartRemove.hidden = !chart;
+    flowchartDialog.showModal();
+}
+
+flowchartButton.addEventListener('click', () => openFlowchart(null));
+editor.addEventListener('click', (event) => {
+    const chart = event.target.closest('figure.note-flowchart');
+    if (chart) {
+        openFlowchart(chart);
+    }
+});
+editor.addEventListener('keydown', (event) => {
+    if (event.target.matches('figure.note-flowchart') && (event.key === 'Enter' || event.key === ' ')) {
+        event.preventDefault();
+        openFlowchart(event.target);
+    }
+});
+flowchartDialog.querySelector('[data-flowchart-cancel]').addEventListener('click', () => flowchartDialog.close());
+flowchartRemove.addEventListener('click', () => {
+    selectedFlowchart.remove();
+    flowchartDialog.close();
+    focusEditor(savedRange);
+});
+flowchartSteps.addEventListener('input', () => flowchartSteps.setCustomValidity(''));
+
+flowchartForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const steps = flowchartSteps.value.split('\n').map(step => step.trim()).filter(Boolean);
+    if (steps.length < 2 || steps.length > 12 || steps.some(step => step.length > 120)) {
+        flowchartSteps.setCustomValidity('Enter 2 to 12 steps, with up to 120 characters per step.');
+        flowchartSteps.reportValidity();
+        return;
+    }
+    const list = document.createElement('ol');
+    for (const step of steps) {
+        const item = document.createElement('li');
+        item.textContent = step;
+        list.append(item);
+    }
+    flowchartDialog.close();
+    if (selectedFlowchart) {
+        selectedFlowchart.replaceChildren(list);
+    } else {
+        const chart = document.createElement('figure');
+        chart.className = 'note-flowchart';
+        chart.setAttribute('aria-label', 'Flowchart');
+        makeFlowchartEditable(chart);
+        chart.append(list);
+        focusEditor(flowchartInsertionRange);
+        document.execCommand('insertHTML', false, chart.outerHTML + '<p><br></p>');
+    }
+});
 
 function imageSize(src) {
     const header = src.match(imageData);
@@ -98,12 +174,37 @@ async function insertFiles(files, range) {
     }
 }
 
-document.addEventListener('selectionchange', () => {
+function selectedLink() {
+    const {anchorNode, focusNode} = window.getSelection();
+    const element = anchorNode instanceof Element ? anchorNode : anchorNode?.parentElement;
+    const link = element?.closest('a');
+    return link && editor.contains(link) && link.contains(focusNode) ? link : null;
+}
+
+function updateFormatButtons() {
     const selection = window.getSelection();
-    if (selection.rangeCount && editor.contains(selection.getRangeAt(0).commonAncestorContainer)) {
-        savedRange = selection.getRangeAt(0).cloneRange();
+    if (!selection.rangeCount || !editor.contains(selection.getRangeAt(0).commonAncestorContainer)) {
+        return;
     }
-});
+    savedRange = selection.getRangeAt(0).cloneRange();
+    const block = document.queryCommandValue('formatBlock').toLowerCase();
+    const link = selectedLink();
+    for (const button of formatButtons) {
+        const {command, value} = button.dataset;
+        let pressed;
+        if (command === 'formatBlock') {
+            pressed = value === block;
+        } else if (command === 'createLink') {
+            pressed = Boolean(link);
+        } else {
+            pressed = document.queryCommandState(command);
+        }
+        button.setAttribute('aria-pressed', String(pressed));
+    }
+}
+
+document.addEventListener('selectionchange', updateFormatButtons);
+editor.addEventListener('input', updateFormatButtons);
 
 toolbar.addEventListener('mousedown', (event) => {
     if (event.target.closest('button')) {
@@ -119,10 +220,23 @@ toolbar.addEventListener('click', (event) => {
 
     const command = button.dataset.command;
     let value = button.dataset.value;
+    focusEditor(savedRange);
+    if (command === 'formatBlock' && document.queryCommandValue(command).toLowerCase() === value) {
+        value = 'p';
+    }
     if (command === 'createLink') {
-        if (!savedRange || savedRange.collapsed) {
+        const selection = window.getSelection();
+        const link = selectedLink();
+        if (link) {
+            if (selection.isCollapsed) {
+                selection.selectAllChildren(link);
+            }
+            document.execCommand('unlink');
+            updateFormatButtons();
+            return;
+        }
+        if (selection.isCollapsed) {
             window.alert('Select the text you want to link.');
-            editor.focus();
             return;
         }
         const input = window.prompt('Enter an HTTP or HTTPS URL');
@@ -141,8 +255,8 @@ toolbar.addEventListener('click', (event) => {
         }
     }
 
-    focusEditor(savedRange);
     document.execCommand(command, false, value);
+    updateFormatButtons();
 });
 
 imageButton.addEventListener('click', () => imagePicker.click());

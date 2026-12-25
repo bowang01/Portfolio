@@ -38,6 +38,13 @@ public class AdminNoteController {
         return "admin/notes";
     }
 
+    @GetMapping("/{id}")
+    public String detail(@PathVariable long id, Principal principal, Model model) {
+        model.addAttribute("note", notes.getOwned(id, principal.getName()));
+        model.addAttribute("ownedView", true);
+        return "notes/detail";
+    }
+
     @GetMapping("/new")
     public String createForm(Principal principal, Model model) {
         model.addAttribute("form", new NoteForm());

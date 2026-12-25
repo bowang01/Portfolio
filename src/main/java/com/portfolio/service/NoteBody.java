@@ -16,13 +16,15 @@ public record NoteBody(String html, boolean invalidImages) {
     private static final int MAX_ENCODED_IMAGE_LENGTH = 4 * ((MAX_IMAGE_BYTES + 2) / 3);
 
     private static final Cleaner CLEANER = new Cleaner(Safelist.none()
-            .addTags("p", "div", "br", "h2", "h3", "b", "strong", "i", "em", "ul", "ol",
-                    "li", "blockquote", "pre", "code", "a", "img")
+            .addTags("p", "div", "br", "h2", "h3", "h4", "h5", "h6", "b", "strong", "i", "em", "ul", "ol",
+                    "li", "blockquote", "pre", "code", "a", "img", "figure")
             .addAttributes("a", "href")
             .addAttributes("img", "alt", "src")
             .addProtocols("a", "href", "https", "http")
             .addProtocols("img", "src", "data")
-            .addEnforcedAttribute("a", "rel", "nofollow noreferrer"));
+            .addEnforcedAttribute("a", "rel", "nofollow noreferrer")
+            .addEnforcedAttribute("figure", "class", "note-flowchart")
+            .addEnforcedAttribute("figure", "aria-label", "Flowchart"));
 
     public static NoteBody clean(String html) {
         Document document = CLEANER.clean(Jsoup.parseBodyFragment(html));

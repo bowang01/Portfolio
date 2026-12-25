@@ -5,11 +5,17 @@
 <header th:replace="~{fragments/layout :: header}"></header>
 
 <main class="notes-page">
-    <a class="back-link" th:href="@{/notes}">Back to notes</a>
+    <a class="back-link" th:if="${ownedView}" th:href="@{/admin/notes}">Back to my notes</a>
+    <a class="back-link" th:unless="${ownedView}" th:href="@{/notes}">Back to notes</a>
     <article class="note-card note-detail">
-        <a class="pill" th:href="@{/notes(category=${note.category})}" th:text="${note.category}">Backend</a>
+        <a class="pill" th:href="${ownedView} ? @{/admin/notes(category=${note.category})} : @{/notes(category=${note.category})}"
+           th:text="${note.category}">Backend</a>
+        <span class="muted" th:if="${ownedView}" th:text="${note.publicNote} ? 'Public' : 'Private'">Private</span>
         <h1 th:text="${note.title}">Note title</h1>
         <div class="note-content" th:utext="${note.bodyHtml}"></div>
+        <div class="row-actions" th:if="${ownedView}">
+            <a th:href="@{/admin/notes/{id}/edit(id=${note.id})}">Edit note</a>
+        </div>
     </article>
 </main>
 
