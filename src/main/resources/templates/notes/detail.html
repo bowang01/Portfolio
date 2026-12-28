@@ -7,6 +7,7 @@
 <main class="notes-page note-reader-page">
     <a class="back-link" th:if="${ownedView}" th:href="@{/admin/notes}">Back to my notes</a>
     <a class="back-link" th:unless="${ownedView}" th:href="@{/notes}">Back to notes</a>
+    <p class="flash" role="status" th:if="${ownedView == true and message != null}" th:text="${message}">Note saved.</p>
     <article class="note-card note-detail">
         <a class="pill" th:href="${ownedView} ? @{/admin/notes(category=${note.category})} : @{/notes(category=${note.category})}"
            th:text="${note.category}">Backend</a>

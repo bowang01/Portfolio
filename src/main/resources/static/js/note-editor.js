@@ -33,7 +33,7 @@ let flowchartInsertionRange;
 editor.innerHTML = source.value;
 editor.querySelectorAll('figure.note-flowchart').forEach(makeFlowchartEditable);
 editor.querySelectorAll('img').forEach(image => { image.tabIndex = 0; });
-source.required = false;
+source.disabled = true;
 source.hidden = true;
 toolbar.hidden = false;
 editor.hidden = false;
@@ -437,5 +437,8 @@ noteForm.addEventListener('submit', (event) => {
         window.alert('Write something in the note.');
         return;
     }
-    source.value = editor.innerHTML;
+});
+
+noteForm.addEventListener('formdata', (event) => {
+    event.formData.set(source.name, editor.innerHTML);
 });

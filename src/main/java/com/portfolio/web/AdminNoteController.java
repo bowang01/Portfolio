@@ -88,6 +88,10 @@ public class AdminNoteController {
         }
         notes.save(id, username, form);
         redirect.addFlashAttribute("message", "Note saved.");
+        if (id != null) {
+            redirect.addAttribute("id", id);
+            return "redirect:/admin/notes/{id}";
+        }
         return "redirect:/admin/notes";
     }
 
